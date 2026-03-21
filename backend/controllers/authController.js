@@ -32,7 +32,13 @@ const register = async (req, res) => {
     res.status(201).json({ message: 'User registered successfully', userId: result.rows[0].id });
   } catch (error) {
     console.error('Registration error:', error);
-    res.status(500).json({ message: 'Internal server error' });
+    if (error.code === '42P01') { // PostgreSQL undefined_table
+      return res.status(500).json({ message: 'Database Error: Users table not found. Please run init-db.js' });
+    }
+    if (error.code === 'ECONNREFUSED' || error.message.includes('connection')) {
+      return res.status(500).json({ message: 'Database Error: Could not connect to database' });
+    }
+    res.status(500).json({ message: 'Internal server error during registration' });
   }
 };
 
@@ -80,7 +86,10 @@ const login = async (req, res) => {
     res.json({ accessToken, user: { id: user.id, email: user.email, name: user.name } });
   } catch (error) {
     console.error('Login error:', error);
-    res.status(500).json({ message: 'Internal server error' });
+    if (error.code === '42P01') {
+      return res.status(500).json({ message: 'Database Error: Users table not found' });
+    }
+    res.status(500).json({ message: 'Internal server error during login' });
   }
 };
 
