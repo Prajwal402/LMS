@@ -10,8 +10,28 @@ const lectureRoutes = require('./routes/lectureRoutes');
 const progressRoutes = require('./routes/progressRoutes');
 const enrollmentRoutes = require('./routes/enrollmentRoutes');
 const chatRoutes = require('./routes/chatRoutes');
+const fs = require('fs');
+const path = require('path');
+const db = require('./db');
 
 const app = express();
+
+// Auto-initialize database
+async function autoInitDB() {
+  try {
+    const schemaPath = path.join(__dirname, 'schema.sql');
+    if (fs.existsSync(schemaPath)) {
+      const sql = fs.readFileSync(schemaPath, 'utf8');
+      console.log('Running auto-initialization of database...');
+      await db.query(sql);
+      console.log('Database check/initialization complete.');
+    }
+  } catch (err) {
+    console.error('Database auto-init warning (non-fatal):', err.message);
+  }
+}
+
+autoInitDB();
 
 app.use(helmet());
 
