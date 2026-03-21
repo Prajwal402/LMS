@@ -1,8 +1,17 @@
 import axios from 'axios';
 
-let rawBaseURL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-if (!rawBaseURL.endsWith('/api')) {
-  rawBaseURL = rawBaseURL.replace(/\/$/, '') + '/api';
+let rawBaseURL = process.env.NEXT_PUBLIC_API_URL;
+
+if (!rawBaseURL) {
+  // On live production site, don't fallback to localhost, show error instead
+  rawBaseURL = typeof window !== 'undefined' && window.location.hostname !== 'localhost' 
+    ? 'MISSING_API_URL_IN_VERCEL_SETTINGS' 
+    : 'http://localhost:5000/api';
+} else {
+  // Ensure it ends with /api
+  if (!rawBaseURL.endsWith('/api')) {
+    rawBaseURL = rawBaseURL.replace(/\/$/, '') + '/api';
+  }
 }
 
 const api = axios.create({
