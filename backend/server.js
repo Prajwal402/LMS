@@ -14,8 +14,15 @@ const chatRoutes = require('./routes/chatRoutes');
 const app = express();
 
 app.use(helmet());
-const allowedOrigin = process.env.ALLOWED_ORIGIN || 'http://localhost:3000';
-app.use(cors({ origin: allowedOrigin, credentials: true }));
+
+// CORS configuration - be robust with trailing slashes and whitespace
+const rawOrigin = process.env.ALLOWED_ORIGIN || 'http://localhost:3000';
+const allowedOrigin = rawOrigin.trim().replace(/\/$/, '');
+
+app.use(cors({ 
+  origin: [allowedOrigin, 'http://localhost:3000'],
+  credentials: true 
+}));
 app.use(express.json());
 app.use(cookieParser());
 
