@@ -1,0 +1,28 @@
+const { Pool } = require('pg');
+require('dotenv').config();
+
+const pool = new Pool({
+  host: process.env.DB_HOST || 'localhost',
+  user: process.env.DB_USER || 'postgres',
+  password: process.env.DB_PASSWORD || '',
+  database: process.env.DB_NAME || 'lms_db',
+  port: parseInt(process.env.DB_PORT || '5432'),
+  ssl: false,
+  max: 10,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 5000,
+});
+
+// Helper to mimic mysql2/promise .query() behavior
+/**
+ * Executes a query with PostgreSQL syntax
+ * @param {string} text - SQL query (uses $1, $2... for params)
+ * @param {any[]} params - Parameters
+ * @returns {Promise<[any[], any]>} - [rows, result]
+ */
+pool.queryPromise = async (text, params) => {
+  const res = await pool.query(text, params);
+  return [res.rows, res];
+};
+
+module.exports = pool;
