@@ -28,7 +28,7 @@ export default function RegisterPage() {
       console.error('Registration failed:', err);
       const message = err.response?.data?.message || err.message;
       if (!err.response) {
-        setError('Network Error: Please check if your backend is running and CORS is allowed.');
+        setError(`Network Error: Cannot reach ${api.defaults.baseURL}. Please check if your backend is running and CORS is allowed.`);
       } else {
         setError(message || 'Failed to register. Please try again.');
       }

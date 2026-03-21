@@ -29,7 +29,13 @@ export default function LoginPage() {
       login(data.accessToken, data.user);
       router.push('/courses');
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to login. Please try again.');
+      console.error('Login failed:', err);
+      const message = err.response?.data?.message || err.message;
+      if (!err.response) {
+        setError(`Network Error: Cannot reach ${api.defaults.baseURL}. Please check if your backend is running and CORS is allowed.`);
+      } else {
+        setError(message || 'Failed to login. Please try again.');
+      }
       setVerifying(false);
     }
   };
