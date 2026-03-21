@@ -35,8 +35,8 @@ const register = async (req, res) => {
     if (error.code === '42P01') { // PostgreSQL undefined_table
       return res.status(500).json({ message: 'Database Error: Users table not found. Please run init-db.js' });
     }
-    if (error.code === 'ECONNREFUSED' || error.message.includes('connection')) {
-      return res.status(500).json({ message: 'Database Error: Could not connect to database' });
+    if (error.code === 'ECONNREFUSED' || error.message.includes('connection') || error.message.includes('SSL')) {
+      return res.status(500).json({ message: `Database Connection Error: ${error.message}` });
     }
     res.status(500).json({ message: 'Internal server error during registration' });
   }
