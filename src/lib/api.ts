@@ -28,7 +28,8 @@ api.interceptors.response.use(
       method: error.config?.method,
       status: error.response?.status,
       data: error.response?.data,
-      message: error.message
+      message: error.message,
+      help: "If you see localhost:5000 on a live site, you MUST set NEXT_PUBLIC_API_URL in Vercel settings."
     });
 
     const originalRequest = error.config;
