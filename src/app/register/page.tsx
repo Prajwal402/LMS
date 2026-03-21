@@ -25,7 +25,13 @@ export default function RegisterPage() {
       login(data.accessToken, data.user);
       router.push('/courses');
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to register. Please try again.');
+      console.error('Registration failed:', err);
+      const message = err.response?.data?.message || err.message;
+      if (!err.response) {
+        setError('Network Error: Please check if your backend is running and CORS is allowed.');
+      } else {
+        setError(message || 'Failed to register. Please try again.');
+      }
     }
   };
 
